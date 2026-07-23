@@ -1,4 +1,50 @@
 package com.denis.poetrybackend.config;
 
-public class WebConfig {
+
+import com.denis.poetrybackend.security.AdminAuthInterceptor;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.*;
+
+
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+
+
+    private final AdminAuthInterceptor adminAuthInterceptor;
+
+
+    public WebConfig(AdminAuthInterceptor adminAuthInterceptor) {
+
+        this.adminAuthInterceptor = adminAuthInterceptor;
+
+    }
+
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+
+        registry.addMapping("/**")
+                .allowedOrigins("http://localhost:5173")
+                .allowedMethods("*")
+                .allowedHeaders("*");
+
+    }
+
+
+    @Override
+    public void addInterceptors(
+            InterceptorRegistry registry
+    ) {
+
+        registry.addInterceptor(adminAuthInterceptor)
+                .addPathPatterns(
+                        "/api/admin/**"
+                )
+                .excludePathPatterns(
+                        "/api/admin/login"
+                );
+
+    }
+
 }

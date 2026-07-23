@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/poetry_db
+    username: postgres
+    password: root
+
+admin:
+  login: stre1z9
+  password: 130708love
+  token: token

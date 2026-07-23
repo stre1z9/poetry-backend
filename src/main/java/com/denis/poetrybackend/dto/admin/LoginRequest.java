@@ -1,4 +1,10 @@
 package com.denis.poetrybackend.dto.admin;
 
-public class LoginRequest {
-}
+
+public record LoginRequest(
+
+        String login,
+
+        String password
+
+) {}

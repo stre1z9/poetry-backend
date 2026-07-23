@@ -7,6 +7,8 @@ import com.denis.poetrybackend.exception.PoemNotFoundException;
 import com.denis.poetrybackend.mapper.PoemMapper;
 import com.denis.poetrybackend.repository.PoemRepository;
 import com.denis.poetrybackend.service.PoemService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,6 +17,7 @@ import java.util.List;
 public class PoemServiceImpl implements PoemService {
 
     private final PoemRepository poemRepository;
+
     private final PoemMapper poemMapper;
 
     public PoemServiceImpl(PoemRepository poemRepository, PoemMapper poemMapper) {
@@ -23,11 +26,33 @@ public class PoemServiceImpl implements PoemService {
     }
 
     @Override
-    public List<PoemResponse> findAll() {
-        return poemRepository.findAll()
+    public Page<PoemResponse> findAll(Pageable pageable) {
+
+        return poemRepository.findAll(pageable)
+                .map(poemMapper::toResponse);
+
+    }
+
+    @Override
+    public List<PoemResponse> findPublished() {
+
+        return poemRepository
+                .findByPublishedTrueOrderByCreatedAtDesc()
                 .stream()
                 .map(poemMapper::toResponse)
                 .toList();
+
+    }
+
+    @Override
+    public PoemResponse findBySlug(String slug) {
+
+        Poem poem = poemRepository.findBySlug(slug)
+                .orElseThrow(() ->
+                        new RuntimeException("Poem not found"));
+
+        return poemMapper.toResponse(poem);
+
     }
 
     @Override

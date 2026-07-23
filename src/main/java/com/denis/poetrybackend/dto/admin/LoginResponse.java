@@ -1,4 +1,8 @@
 package com.denis.poetrybackend.dto.admin;
 
-public class LoginResponse {
-}
+
+public record LoginResponse(
+
+        String token
+
+) {}

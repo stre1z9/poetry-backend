@@ -9,40 +9,44 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/poems")
-public class PoemController {
+@RequestMapping("/api/admin/poems")
+public class AdminPoemController {
 
     private final PoemService poemService;
 
-    public PoemController(PoemService poemService) {
+    public AdminPoemController(PoemService poemService) {
         this.poemService = poemService;
-    }
-    @GetMapping
-    public Page<PoemResponse> getAllPoems(Pageable pageable) {
-        return poemService.findAll(pageable);
-    }
-
-    @GetMapping("/{id}")
-    public PoemResponse getPoemById(@PathVariable Long id) {
-        return poemService.findById(id);
     }
 
     @PostMapping
-    public PoemResponse createPoem(@Valid @RequestBody PoemRequest request) {
+    public PoemResponse create(@Valid @RequestBody PoemRequest request) {
         return poemService.save(request);
     }
 
     @PutMapping("/{id}")
-    public PoemResponse updatePoem(@PathVariable Long id,
-                                   @Valid @RequestBody PoemRequest request) {
+    public PoemResponse update(@PathVariable Long id,
+                               @Valid @RequestBody PoemRequest request) {
 
         return poemService.update(id, request);
-
     }
 
     @DeleteMapping("/{id}")
-    public void deletePoem(@PathVariable Long id) {
+    public void delete(@PathVariable Long id) {
+
         poemService.delete(id);
+    }
+
+    @GetMapping
+    public Page<PoemResponse> getAll(Pageable pageable) {
+
+        return poemService.findAll(pageable);
+
+    }
+
+    @GetMapping("/{id}")
+    public PoemResponse getById(@PathVariable Long id) {
+
+        return poemService.findById(id);
     }
 
 }

@@ -27,13 +27,11 @@ public class Poem {
     @Column(length = 500)
     private String description;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
-
 
     @Column(nullable = false)
     private LocalDateTime updatedAt;
@@ -46,7 +44,6 @@ public class Poem {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
     }
-
     @PreUpdate
     public void onUpdate() {
         updatedAt = LocalDateTime.now();
