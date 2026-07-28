@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 public class PoemRequest {
@@ -20,5 +22,5 @@ public class PoemRequest {
     private String content;
 
     private boolean published;
-
+    private List<String> tags;
 }

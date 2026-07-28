@@ -21,6 +21,8 @@ public interface PoemService {
 
     List<PoemResponse> findPublished();
 
+    List<PoemResponse> findByTag(String slug);
+
     void delete(Long id);
 
 }

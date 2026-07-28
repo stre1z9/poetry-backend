@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "poems")
@@ -38,6 +40,14 @@ public class Poem {
 
     @Column(nullable = false)
     private boolean published;
+
+    @ManyToMany
+    @JoinTable(
+            name = "poem_tags",
+            joinColumns = @JoinColumn(name = "poem_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags = new HashSet<>();
 
     @PrePersist
     public void onCreate() {

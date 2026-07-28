@@ -28,40 +28,60 @@ public class PoemServiceImpl implements PoemService {
     @Override
     public Page<PoemResponse> findAll(Pageable pageable) {
 
-        return poemRepository.findAll(pageable)
-                .map(poemMapper::toResponse);
+        Page<Poem> page = poemRepository.findAll(pageable);
+
+        List<Long> ids = page.getContent()
+                .stream()
+                .map(Poem::getId)
+                .toList();
+
+        if (ids.isEmpty()) {
+            return page.map(poemMapper::toResponse);
+        }
+
+        List<Poem> poemsWithTags =
+                poemRepository.findAllWithTagsByIds(ids);
+
+        return page.map(poem -> {
+
+            Poem poemWithTags = poemsWithTags.stream()
+                    .filter(item -> item.getId().equals(poem.getId()))
+                    .findFirst()
+                    .orElse(poem);
+
+            return poemMapper.toResponse(poemWithTags);
+
+        });
 
     }
 
     @Override
     public List<PoemResponse> findPublished() {
 
-        return poemRepository
-                .findByPublishedTrueOrderByCreatedAtDesc()
+        return poemRepository.findAllPublishedWithTags()
                 .stream()
                 .map(poemMapper::toResponse)
                 .toList();
-
     }
 
     @Override
     public PoemResponse findBySlug(String slug) {
 
-        Poem poem = poemRepository.findBySlug(slug)
+        Poem poem = poemRepository.findBySlugWithTags(slug)
                 .orElseThrow(() ->
                         new RuntimeException("Poem not found"));
 
         return poemMapper.toResponse(poem);
-
     }
 
     @Override
     public PoemResponse findById(Long id) {
 
-        Poem poem = poemRepository.findById(id)
+        Poem poem = poemRepository.findByIdWithTags(id)
                 .orElseThrow(() -> new PoemNotFoundException(id));
 
         return poemMapper.toResponse(poem);
+
     }
 
     @Override
@@ -85,6 +105,18 @@ public class PoemServiceImpl implements PoemService {
 
         return poemMapper.toResponse(updatedPoem);
     }
+
+    @Override
+    public List<PoemResponse> findByTag(String slug) {
+
+        return poemRepository
+                .findPublishedByTag(slug)
+                .stream()
+                .map(poemMapper::toResponse)
+                .toList();
+
+    }
+
     @Override
     public void delete(Long id) {
         poemRepository.deleteById(id);
